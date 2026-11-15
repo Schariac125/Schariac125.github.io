@@ -9,6 +9,19 @@ const OUTPUT_FILE = path.join(
 	"../src/data/bangumi-data.json",
 );
 
+// 1: 书籍, 2: 动画, 4: 游戏
+const SUBJECT_TYPES = [
+	{ subjectType: 2, key: "anime" },
+	{ subjectType: 1, key: "book" },
+	{ subjectType: 4, key: "game" },
+];
+
+const STUDIO_INFOBOX_KEYS = {
+	anime: ["动画制作", "制作", "製作", "开发"],
+	book: ["作者", "原作", "出版社"],
+	game: ["开发", "製作", "制作", "发行"],
+};
+
 function getUserIdFromConfig() {
 	const userId = matchSiteConfig("bangumi", /userId:\s*["']([^"']+)["']/);
 
@@ -43,10 +56,10 @@ async function fetchSubjectDetail(subjectId) {
 	}
 }
 
-function getStudioFromInfobox(infobox) {
+function getStudioFromInfobox(infobox, subjectType) {
 	if (!Array.isArray(infobox)) return "Unknown";
 
-	const targetKeys = ["动画制作", "制作", "製作", "开发"];
+	const targetKeys = STUDIO_INFOBOX_KEYS[subjectType] || STUDIO_INFOBOX_KEYS.anime;
 
 	for (const key of targetKeys) {
 		const item = infobox.find((i) => i.key === key);
@@ -63,16 +76,16 @@ function getStudioFromInfobox(infobox) {
 	return "Unknown";
 }
 
-async function fetchCollection(userId, type) {
+async function fetchCollection(userId, collectionType, subjectType) {
 	let allData = [];
 	let offset = 0;
 	const limit = 50;
 	let hasMore = true;
 
-	console.log(`Fetching type: ${type}...`);
+	console.log(`Fetching subject_type=${subjectType}, type=${collectionType}...`);
 
 	while (hasMore) {
-		const url = `${API_BASE}/v0/users/${userId}/collections?subject_type=2&type=${type}&limit=${limit}&offset=${offset}`;
+		const url = `${API_BASE}/v0/users/${userId}/collections?subject_type=${subjectType}&type=${collectionType}&limit=${limit}&offset=${offset}`;
 		try {
 			const response = await fetch(url);
 
@@ -110,7 +123,7 @@ async function fetchCollection(userId, type) {
 	return allData;
 }
 
-async function processData(items, status) {
+async function processData(items, status, subjectType) {
 	const results = [];
 	let count = 0;
 	const total = items.length;
@@ -118,7 +131,7 @@ async function processData(items, status) {
 	for (const item of items) {
 		count++;
 		process.stdout.write(
-			`[${status}] Processing progress: ${count}/${total} (${item.subject_id})\r`,
+			`[${subjectType}/${status}] Processing progress: ${count}/${total} (${item.subject_id})\r`,
 		);
 
 		const subjectDetail = await fetchSubjectDetail(item.subject_id);
@@ -134,11 +147,21 @@ async function processData(items, status) {
 				? Number.parseFloat(item.subject.score.toFixed(1))
 				: 0;
 
-		const progress = item.ep_status || 0;
-		const totalEpisodes = item.subject?.eps || progress;
+		const progress =
+			subjectType === "book"
+				? item.vol_status || 0
+				: subjectType === "game"
+					? 0
+					: item.ep_status || 0;
+		const totalEpisodes =
+			subjectType === "book"
+				? item.subject?.volumes || 0
+				: subjectType === "game"
+					? 0
+					: item.subject?.eps || progress;
 
 		const studio = subjectDetail
-			? getStudioFromInfobox(subjectDetail.infobox)
+			? getStudioFromInfobox(subjectDetail.infobox, subjectType)
 			: "Unknown";
 
 		const description = (
@@ -149,13 +172,19 @@ async function processData(items, status) {
 		).trimStart();
 
 		results.push({
+			type: subjectType,
 			title:
 				item.subject?.name_cn || item.subject?.name || "Unknown Title",
 			status: status,
 			rating: rating,
 			cover: item.subject?.images?.medium || "/assets/anime/default.webp",
 			description: description,
-			episodes: `${totalEpisodes} episodes`,
+			episodes:
+				subjectType === "book"
+					? `${totalEpisodes} volumes`
+					: subjectType === "game"
+						? item.subject?.platform || "game"
+						: `${totalEpisodes} episodes`,
 			year: year,
 			genre: item.subject?.tags
 				? item.subject.tags.slice(0, 3).map((tag) => tag.name)
@@ -170,7 +199,7 @@ async function processData(items, status) {
 			endDate: item.subject?.date || "",
 		});
 	}
-	console.log(`\n✓ Completed ${status} list processing`);
+	console.log(`\n✓ Completed ${subjectType}/${status} list processing`);
 	return results;
 }
 
@@ -199,10 +228,20 @@ async function main() {
 	let finalAnimeList = [];
 
 	for (const c of collections) {
-		const rawData = await fetchCollection(USER_ID, c.type);
-		if (rawData.length > 0) {
-			const processed = await processData(rawData, c.status);
-			finalAnimeList = [...finalAnimeList, ...processed];
+		for (const s of SUBJECT_TYPES) {
+			const rawData = await fetchCollection(
+				USER_ID,
+				c.type,
+				s.subjectType,
+			);
+			if (rawData.length > 0) {
+				const processed = await processData(
+					rawData,
+					c.status,
+					s.key,
+				);
+				finalAnimeList = [...finalAnimeList, ...processed];
+			}
 		}
 	}
 
@@ -215,7 +254,7 @@ async function main() {
 
 	await fs.writeFile(OUTPUT_FILE, JSON.stringify(finalAnimeList, null, 2));
 	console.log(`\nUpdate complete! Data saved to: ${OUTPUT_FILE}`);
-	console.log(`Total collected: ${finalAnimeList.length} anime series`);
+	console.log(`Total collected: ${finalAnimeList.length} ACG items`);
 }
 
 main().catch((err) => {

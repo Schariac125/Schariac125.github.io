@@ -12,6 +12,7 @@ import {
 	getAnimeList,
 	getAnimeSourceConfigs,
 	getStatusMap,
+	getTypeMeta,
 } from "../utils/anime-data";
 import { widgetManager } from "../utils/widget-manager";
 
@@ -55,11 +56,12 @@ if (
 	} else if (ANIME_MODE === "local") {
 		emptyDescription = i18n(I18nKey.animeEmptyLocal);
 	} else {
-		emptyDescription = "No anime data found.";
+		emptyDescription = "No ACG data found.";
 	}
 }
 
 const statusMap = getStatusMap();
+const typeMeta = getTypeMeta();
 const INITIAL_DISPLAY_COUNT = 24;
 const visibleAnimeList = animeList.slice(0, INITIAL_DISPLAY_COUNT);
 const hiddenAnimeList = animeList.slice(INITIAL_DISPLAY_COUNT);
@@ -115,6 +117,7 @@ const emptyMessage = i18n(I18nKey.animeEmpty);
 							statusMap={statusMap}
 							yearLabel={i18n(I18nKey.animeYear)}
 							studioLabel={i18n(I18nKey.animeStudio)}
+							typeMeta={typeMeta}
 						/>
 					)
 				}

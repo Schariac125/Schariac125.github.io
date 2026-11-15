@@ -1,12 +1,13 @@
 import fs from "node:fs";
 import path from "node:path";
 
-import localAnimeList from "../data/anime";
 import { siteConfig } from "../config";
+import localAnimeList from "../data/anime";
 import I18nKey from "../i18n/i18nKey";
 import { i18n } from "../i18n/translation";
 
 export interface RawAnimeItem {
+	type?: string;
 	title?: string;
 	cover?: string;
 	link?: string;
@@ -20,7 +21,10 @@ export interface RawAnimeItem {
 	genre?: string[];
 }
 
+export type AnimeType = "anime" | "book" | "game";
+
 export interface AnimeItem {
+	type: AnimeType;
 	title: string;
 	cover: string;
 	link: string;
@@ -55,19 +59,26 @@ export function loadAnimeData(filename: string): AnimeItem[] {
 		const fileContent = fs.readFileSync(dataPath, "utf-8");
 		const rawData = JSON.parse(fileContent) as RawAnimeItem[];
 
-		return rawData.map((item) => ({
-			title: item.title || "Unknown",
-			cover: item.cover || "",
-			link: item.link || "",
-			status: item.status || "planned",
-			rating: Number(item.rating) || 0,
-			progress: Number(item.progress) || 0,
-			totalEpisodes: Number(item.totalEpisodes) || 12,
-			description: item.description || "",
-			year: item.year || "",
-			studio: item.studio || "",
-			genre: Array.isArray(item.genre) ? item.genre : [],
-		}));
+		return rawData.map((item) => {
+			const type: AnimeType =
+				item.type === "book" || item.type === "game" ? item.type : "anime";
+
+			return {
+				type,
+				title: item.title || "Unknown",
+				cover: item.cover || "",
+				link: item.link || "",
+				status: item.status || "planned",
+				rating: Number(item.rating) || 0,
+				progress: Number(item.progress) || 0,
+				totalEpisodes:
+					Number(item.totalEpisodes) || (type === "anime" ? 12 : 0),
+				description: item.description || "",
+				year: item.year || "",
+				studio: item.studio || "",
+				genre: Array.isArray(item.genre) ? item.genre : [],
+			};
+		});
 	} catch (error) {
 		console.error(`[Anime] Failed to parse ${filename}:`, error);
 		return [];
@@ -78,7 +89,10 @@ export function getAnimeSourceConfigs(): Record<string, AnimeSourceConfig> {
 	return {
 		local: {
 			type: "local",
-			data: localAnimeList,
+			data: localAnimeList.map((item) => ({
+				...item,
+				type: "anime" as const,
+			})),
 		},
 		bilibili: {
 			type: "json",
@@ -122,6 +136,26 @@ export function getAnimeList(
 	}
 
 	return { animeList, currentConfig };
+}
+
+export function getTypeMeta(): Record<
+	AnimeType,
+	{ studioLabel: string; unit: string }
+> {
+	return {
+		anime: {
+			studioLabel: i18n(I18nKey.animeStudio),
+			unit: i18n(I18nKey.animeUnitEpisode),
+		},
+		book: {
+			studioLabel: i18n(I18nKey.animeAuthor),
+			unit: i18n(I18nKey.animeUnitVolume),
+		},
+		game: {
+			studioLabel: i18n(I18nKey.animeDeveloper),
+			unit: "",
+		},
+	};
 }
 
 export function getStatusMap(): Record<

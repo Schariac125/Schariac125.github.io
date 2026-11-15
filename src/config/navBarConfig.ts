@@ -17,7 +17,7 @@ import { LinkPreset } from "../types/config";
  *     LinkPreset.Archive    → 归档
  *     LinkPreset.About      → 关于
  *     LinkPreset.Friends    → 友链
- *     LinkPreset.Anime      → 番剧
+ *     LinkPreset.Anime      → ACG
  *     LinkPreset.Diary      → 日记
  *     LinkPreset.Albums     → 相册
  *     LinkPreset.Projects   → 项目
@@ -161,7 +161,7 @@ export const navBarConfig: NavBarConfig = {
 			icon: "material-symbols:person",
 			children: [
 				{
-					name: "Anime",
+					name: "ACG",
 					url: "/anime/",
 					icon: "material-symbols:movie",
 				},

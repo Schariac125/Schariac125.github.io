@@ -57,12 +57,12 @@ export const ja: Translation = {
 	[Key.author]: "著者",
 	[Key.publishedAt]: "公開日",
 	[Key.license]: "ライセンス",
-	[Key.anime]: "視聴したアニメ",
+	[Key.anime]: "ACG",
 	[Key.diary]: "日記",
 
 	// アニメページ
-	[Key.animeTitle]: "視聴したアニメ",
-	[Key.animeSubtitle]: "アニメの旅の記録です",
+	[Key.animeTitle]: "ACG 記録",
+	[Key.animeSubtitle]: "アニメ・書籍・ゲームの記録です",
 	[Key.animeStatusWatching]: "視聴中",
 	[Key.animeStatusCompleted]: "完了",
 	[Key.animeStatusPlanned]: "検討中",
@@ -71,7 +71,11 @@ export const ja: Translation = {
 	[Key.animeFilterAll]: "すべて",
 	[Key.animeYear]: "年",
 	[Key.animeStudio]: "スタジオ",
-	[Key.animeEmpty]: "アニメのデータはありません",
+	[Key.animeAuthor]: "作者",
+	[Key.animeDeveloper]: "開発",
+	[Key.animeUnitEpisode]: "話",
+	[Key.animeUnitVolume]: "巻",
+	[Key.animeEmpty]: "ACGのデータはありません",
 	[Key.animeEmptyBangumi]:
 		"Bangumiの構成またはネットワークの接続を確認してください",
 	[Key.animeEmptyBilibili]:

@@ -57,7 +57,7 @@ export const zh_TW: Translation = {
 	[Key.author]: "作者",
 	[Key.publishedAt]: "發布於",
 	[Key.license]: "許可協議",
-	[Key.anime]: "追番",
+	[Key.anime]: "ACG",
 	[Key.diary]: "日記",
 
 	// 裝置頁面
@@ -66,7 +66,7 @@ export const zh_TW: Translation = {
 	[Key.devicesViewDetails]: "詳細資料",
 
 	// 番劇頁面
-	[Key.animeTitle]: "我的追番記錄",
+	[Key.animeTitle]: "我的 ACG 記錄",
 	[Key.animeSubtitle]: "記錄我的二次元之旅",
 	[Key.animeStatusWatching]: "觀看中",
 	[Key.animeStatusCompleted]: "已看完",
@@ -76,7 +76,11 @@ export const zh_TW: Translation = {
 	[Key.animeFilterAll]: "全部",
 	[Key.animeYear]: "年份",
 	[Key.animeStudio]: "製作",
-	[Key.animeEmpty]: "暫無追番資料",
+	[Key.animeAuthor]: "作者",
+	[Key.animeDeveloper]: "開發",
+	[Key.animeUnitEpisode]: "集",
+	[Key.animeUnitVolume]: "卷",
+	[Key.animeEmpty]: "暫無 ACG 資料",
 	[Key.animeEmptyBangumi]: "請檢查 Bangumi 設定或網路連線",
 	[Key.animeEmptyBilibili]: "請檢查 Bilibili 設定或網路連線",
 	[Key.animeEmptyLocal]: "請在 src/data/anime.ts 檔案中新增番劇資訊",

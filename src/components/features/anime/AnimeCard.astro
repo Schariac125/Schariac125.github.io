@@ -3,6 +3,7 @@ import Image from "@components/atoms/Image/Image.astro";
 
 interface Props {
 	anime: {
+		type: string;
 		title: string;
 		cover: string;
 		link: string;
@@ -22,9 +23,10 @@ interface Props {
 	};
 	yearLabel: string;
 	studioLabel: string;
+	unit?: string;
 }
 
-const { anime, statusInfo, yearLabel, studioLabel } = Astro.props;
+const { anime, statusInfo, yearLabel, studioLabel, unit = "" } = Astro.props;
 
 const progressPercent =
 	anime.totalEpisodes > 0 ? (anime.progress / anime.totalEpisodes) * 100 : 0;
@@ -90,7 +92,7 @@ const progressPercent =
 		</div>
 
 		{
-			anime.status === "watching" && (
+			anime.status === "watching" && anime.totalEpisodes > 0 && (
 				<div class="absolute bottom-0 left-0 right-0 bg-linear-to-t from-black/80 to-transparent p-2">
 					<div class="w-full bg-white/20 rounded-full h-1.5 mb-1">
 						<div
@@ -99,7 +101,7 @@ const progressPercent =
 						/>
 					</div>
 					<div class="text-white text-xs font-medium">
-						{anime.progress}/{anime.totalEpisodes} (
+						{anime.progress}/{anime.totalEpisodes} {unit} (
 						{Math.round(progressPercent)}%)
 					</div>
 				</div>

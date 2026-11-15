@@ -57,12 +57,12 @@ export const en: Translation = {
 	[Key.author]: "Author",
 	[Key.publishedAt]: "Published at",
 	[Key.license]: "License",
-	[Key.anime]: "Anime",
+	[Key.anime]: "ACG",
 	[Key.diary]: "Diary",
 
 	// Anime Page
-	[Key.animeTitle]: "My Anime List",
-	[Key.animeSubtitle]: "Record my anime journey",
+	[Key.animeTitle]: "My ACG List",
+	[Key.animeSubtitle]: "Record my ACG journey",
 	[Key.animeStatusWatching]: "Watching",
 	[Key.animeStatusCompleted]: "Completed",
 	[Key.animeStatusPlanned]: "Planned",
@@ -71,7 +71,11 @@ export const en: Translation = {
 	[Key.animeFilterAll]: "All",
 	[Key.animeYear]: "Year",
 	[Key.animeStudio]: "Studio",
-	[Key.animeEmpty]: "No anime data available",
+	[Key.animeAuthor]: "Author",
+	[Key.animeDeveloper]: "Developer",
+	[Key.animeUnitEpisode]: "ep",
+	[Key.animeUnitVolume]: "vol",
+	[Key.animeEmpty]: "No ACG data available",
 	[Key.animeEmptyBangumi]:
 		"Please check Bangumi configuration or network connection",
 	[Key.animeEmptyBilibili]:
